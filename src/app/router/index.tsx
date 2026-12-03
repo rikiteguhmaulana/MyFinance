@@ -17,7 +17,8 @@ import { AuthCallback } from '@/pages/auth/Callback';
 import { FamilySettings } from '@/pages/settings/FamilySettings';
 import { AcceptInvite } from '@/pages/invitations/AcceptInvite';
 
-export const router = createBrowserRouter([
+export const router = createBrowserRouter(
+  [
   {
     path: '/',
     element: (
@@ -104,4 +105,7 @@ export const router = createBrowserRouter([
     path: '*',
     element: <Navigate to="/" replace />,
   },
-]);
+],
+{
+  basename: import.meta.env.BASE_URL,
+});

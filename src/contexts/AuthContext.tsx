@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase/client';
+import { buildAppUrl } from '@/lib/utils';
 import { useTheme, type Theme } from '@/app/providers/ThemeProvider';
 import type { Database } from '@/types/database.types';
 
@@ -95,7 +96,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: buildAppUrl('auth/callback'),
         queryParams: {
           prompt: 'select_account',
         },

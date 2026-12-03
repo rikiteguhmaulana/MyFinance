@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase/client'
+import { buildAppUrl } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
 import { PENDING_INVITE_STORAGE_KEY } from '@/pages/invitations/AcceptInvite'
 import {
@@ -243,7 +244,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({ initialMode }) => {
           data: {
             full_name: cleanName,
           },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: buildAppUrl('auth/callback'),
         },
       })
       if (error) throw error
@@ -283,7 +284,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({ initialMode }) => {
     setSubmitting(true)
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: buildAppUrl('auth/callback'),
       })
       if (error) throw error
 

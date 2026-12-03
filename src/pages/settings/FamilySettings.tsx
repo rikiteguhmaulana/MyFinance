@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useFamily } from '@/contexts/FamilyContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { familyService, type FamilyInvitation, type Category } from '@/services/family.service';
+import { buildAppUrl } from '@/lib/utils';
 import {
   Users,
   Mail,
@@ -187,7 +188,7 @@ export const FamilySettings: React.FC = () => {
 
     try {
       const res = await familyService.createInvitation(activeFamily.id, inviteEmail, inviteRole);
-      const link = `${window.location.origin}/invite#invitation_token=${res.raw_token}`;
+      const link = `${buildAppUrl('invite')}#invitation_token=${res.raw_token}`;
       setCreatedInviteLink(link);
       setInviteEmail('');
       await loadOutgoingInvitations();
