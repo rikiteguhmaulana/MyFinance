@@ -1,9 +1,15 @@
-import { useTheme } from '@/app/providers/ThemeProvider'
+import { useTheme, type Theme } from '@/app/providers/ThemeProvider'
+import { useAuth } from '@/contexts/AuthContext'
 import { Sun, Moon, Laptop } from 'lucide-react'
 import { Button } from './button'
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
+  const { theme } = useTheme()
+  const { updateThemePreference } = useAuth()
+
+  const handleChange = (next: Theme) => {
+    void updateThemePreference(next)
+  }
 
   return (
     <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/50 p-1">
@@ -11,7 +17,7 @@ export function ThemeToggle() {
         variant={theme === 'light' ? 'secondary' : 'ghost'}
         size="icon"
         className="h-7 w-7 rounded-md"
-        onClick={() => setTheme('light')}
+        onClick={() => handleChange('light')}
         title="Mode Terang"
         aria-label="Mode Terang"
       >
@@ -21,7 +27,7 @@ export function ThemeToggle() {
         variant={theme === 'dark' ? 'secondary' : 'ghost'}
         size="icon"
         className="h-7 w-7 rounded-md"
-        onClick={() => setTheme('dark')}
+        onClick={() => handleChange('dark')}
         title="Mode Gelap"
         aria-label="Mode Gelap"
       >
@@ -31,7 +37,7 @@ export function ThemeToggle() {
         variant={theme === 'system' ? 'secondary' : 'ghost'}
         size="icon"
         className="h-7 w-7 rounded-md"
-        onClick={() => setTheme('system')}
+        onClick={() => handleChange('system')}
         title="Ikuti Sistem"
         aria-label="Ikuti Sistem"
       >
