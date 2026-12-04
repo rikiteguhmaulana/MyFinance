@@ -1,4 +1,5 @@
 import React from 'react'
+import { BrandLogo } from '@/components/ui/brand-logo'
 import {
   Wallet,
   Users,
@@ -59,9 +60,7 @@ export const AuthShowcase: React.FC = () => {
       {/* Top Brand Header */}
       <div className="relative z-10 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/20">
-            M
-          </div>
+          <BrandLogo className="h-9 w-9 rounded-xl shadow-lg shadow-emerald-500/20" />
           <div>
             <span className="font-bold text-base tracking-tight text-white block leading-tight">
               MyFinance

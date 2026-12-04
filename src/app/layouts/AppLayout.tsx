@@ -23,6 +23,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
+import { BrandLogo } from '@/components/ui/brand-logo'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
 import { useFamily } from '@/contexts/FamilyContext'
@@ -155,9 +156,7 @@ export function AppLayout() {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col w-64 sticky top-0 h-screen border-r border-border bg-card/60 backdrop-blur-md p-3.5 shrink-0 overflow-hidden">
         <div className="flex items-center gap-3 px-2 py-2 mb-1.5 shrink-0">
-          <div className="h-9 w-9 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-bold shadow-md shadow-primary/20">
-            <span className="text-lg">M</span>
-          </div>
+          <BrandLogo className="h-9 w-9 rounded-xl shadow-md shadow-primary/20" />
           <div>
             <h1 className="font-bold text-base leading-tight tracking-tight">MyFinance</h1>
             <p className="text-[11px] text-muted-foreground">Personal &amp; Family Finance</p>
@@ -321,9 +320,7 @@ export function AppLayout() {
       {/* Mobile Top Header */}
       <header className="md:hidden sticky top-0 z-30 flex items-center justify-between border-b border-border bg-card/85 backdrop-blur-md px-4 py-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm shadow shrink-0">
-            M
-          </div>
+          <BrandLogo className="h-8 w-8 rounded-lg shadow" />
           <div className="min-w-0">
             <span className="font-bold text-sm tracking-tight block leading-tight">MyFinance</span>
             <span className="text-[11px] text-muted-foreground truncate block max-w-[160px]">

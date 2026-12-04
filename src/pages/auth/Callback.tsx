@@ -5,6 +5,7 @@ import { familyService } from '@/services/family.service';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFamily } from '@/contexts/FamilyContext';
 import { PENDING_INVITE_STORAGE_KEY } from '@/pages/invitations/AcceptInvite';
+import { BrandLogo } from '@/components/ui/brand-logo';
 import { AlertCircle, Loader2 } from 'lucide-react';
 
 export const AuthCallback: React.FC = () => {
@@ -188,9 +189,7 @@ export const AuthCallback: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#070C16] text-slate-100 p-4">
-      <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-slate-950 font-extrabold text-xl shadow-lg shadow-emerald-500/20 mb-4">
-        M
-      </div>
+      <BrandLogo className="h-11 w-11 rounded-xl shadow-lg shadow-emerald-500/20 mb-4" />
       <div className="flex items-center gap-2 text-sm text-slate-300 font-medium">
         <Loader2 className="w-4 h-4 text-emerald-400 animate-spin" />
         <span>{statusText}</span>

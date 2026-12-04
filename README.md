@@ -1,16 +1,27 @@
-# MyFinance — Personal Finance Management (PWA)
+<p align="center">
+  <img src="public/icons/myfinance_logo%20-%20Copy.jpg" alt="MyFinance Logo" width="120" style="border-radius: 16px;" />
+</p>
 
-Aplikasi *Personal Finance Management* (PFM) berbasis Progressive Web App (PWA) dengan pencatatan keuangan akurat, transfer atomik antar akun, pelacakan tagihan, hutang/piutang, anggaran, dan analitik arus kas.
+<h1 align="center">MyFinance — Personal & Family Finance Management (PWA)</h1>
 
-## 🚀 Fitur Utama & Arsitektur (Phase 0 Foundation)
+<p align="center">
+  Aplikasi <em>Personal & Family Finance Management</em> berbasis Progressive Web App (PWA) dengan pencatatan keuangan akurat, transfer atomik antar akun, anggaran, tagihan, hutang/piutang, analitik arus kas, dan cadangan/pemulihan data atomik.
+</p>
 
-- **Frontend Core:** React 19, TypeScript (Strict Mode), Vite 6.
-- **Styling & UI:** Tailwind CSS, shadcn/ui design tokens, Lucide Icons.
+<p align="center">
+  <a href="https://rikiteguhmaulana.github.io/MyFinance/"><strong>🌐 Buka Aplikasi Live (GitHub Pages)</strong></a>
+</p>
+
+## 🚀 Fitur Utama & Arsitektur (v1.0 Complete)
+
+- **Frontend Core:** React 19, TypeScript (Strict Mode), Vite 6, Recharts.
+- **Styling & UI:** Tailwind CSS, shadcn/ui design tokens, Lucide Icons, Modal Mengambang.
 - **Theme:** Dukungan tema Terang (*Light*), Gelap (*Dark*), dan Sinkronisasi Sistem (*System*).
-- **Format Regional:** Mata uang Rupiah (`IDR`) dan Zona Waktu `Asia/Jakarta`.
-- **State Management & Routing:** TanStack Query v5, Zustand, React Router v7.
+- **Format Regional:** Mata uang Rupiah penuh (`IDR` / `BIGINT` + `decimal.js-light`) dan Zona Waktu `Asia/Jakarta`.
+- **Mode Pribadi & Ruang Keluarga (3-Tier RBAC):** User baru mulai di Mode Pribadi dan dapat mengaktifkan Ruang Keluarga dengan hierarki akses **Owner**, **Admin**, dan **Member** (terisolasi ketat lewat PostgreSQL RLS).
+- **Modul Lengkap:** Akun & Dompet, Transaksi & Transfer Atomik, Anggaran, Tagihan & Pengingat, Hutang & Piutang (+ Net Worth), Wishlist & Goals, Laporan & Analitik (Export CSV/PDF), serta Backup & Restore JSON ber-checksum SHA-256.
 - **PWA & Offline Safety:** Service Worker via Workbox dengan isolasi ketat (Network-Only untuk API Supabase untuk mematuhi integritas data finansial).
-- **Database & Auth (Disiapkan untuk Phase 1):** Supabase PostgreSQL dengan Row Level Security (RLS) dan Supabase Auth.
+- **Database & Auth:** Supabase PostgreSQL dengan Row Level Security (RLS), `SECURITY DEFINER` RPCs, dan Supabase Auth (Email + Google OAuth PKCE).
 
 ---
 
@@ -25,7 +36,7 @@ Aplikasi *Personal Finance Management* (PFM) berbasis Progressive Web App (PWA) 
 
 ### 1. Kloning & Masuk ke Direktori Proyek
 ```bash
-git clone https://github.com/rikitriputra/MyFinance.git
+git clone https://github.com/rikiteguhmaulana/MyFinance.git
 cd MyFinance
 ```
 

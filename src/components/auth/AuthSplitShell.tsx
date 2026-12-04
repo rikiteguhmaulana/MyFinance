@@ -1,6 +1,7 @@
 import React from 'react'
 import { AuthShowcase } from './AuthShowcase'
 import { AuthCard, type AuthMode } from './AuthCard'
+import { BrandLogo } from '@/components/ui/brand-logo'
 import { Wallet, Users, PieChart, BarChart3 } from 'lucide-react'
 
 interface AuthSplitShellProps {
@@ -33,9 +34,7 @@ export const AuthSplitShell: React.FC<AuthSplitShellProps> = ({ initialMode }) =
         {/* Compact Mobile / Small Tablet Header */}
         <div className="relative z-10 w-full max-w-[440px] mb-4 lg:hidden space-y-2">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-md shadow-emerald-500/20">
-              M
-            </div>
+            <BrandLogo className="h-8 w-8 rounded-xl shadow-md shadow-emerald-500/20" />
             <div>
               <span className="font-bold text-sm tracking-tight text-white block leading-tight">
                 MyFinance

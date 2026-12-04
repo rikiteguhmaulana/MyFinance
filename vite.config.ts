@@ -15,7 +15,7 @@ export default defineConfig({
       devOptions: {
         enabled: true,
       },
-      includeAssets: ['favicon.ico', 'icons/*.png', 'icons/*.svg'],
+      includeAssets: ['favicon.ico', 'icons/logo.jpg', 'icons/*.png', 'icons/*.svg'],
       manifest: {
         name: 'MyFinance — Personal Finance Management',
         short_name: 'MyFinance',
@@ -28,25 +28,25 @@ export default defineConfig({
         scope: basePath,
         icons: [
           {
-            src: `${basePath}icons/icon-192x192.png`,
+            src: `${basePath}icons/logo.jpg`,
             sizes: '192x192',
-            type: 'image/png',
+            type: 'image/jpeg',
           },
           {
-            src: `${basePath}icons/icon-512x512.png`,
+            src: `${basePath}icons/logo.jpg`,
             sizes: '512x512',
-            type: 'image/png',
+            type: 'image/jpeg',
           },
           {
-            src: `${basePath}icons/icon-512x512.png`,
+            src: `${basePath}icons/logo.jpg`,
             sizes: '512x512',
-            type: 'image/png',
+            type: 'image/jpeg',
             purpose: 'maskable',
           },
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,woff2}'],
         navigateFallback: `${basePath}index.html`,
         // NFR-13 & NFR-14: Never cache private financial API calls
         runtimeCaching: [
