@@ -36,6 +36,7 @@ import {
   CalendarDays,
   Info,
   Lock,
+  Search,
 } from 'lucide-react'
 
 function getStatusBadge(
@@ -73,6 +74,7 @@ export function DebtsPage() {
   const [filterTab, setFilterTab] = useState<'payable' | 'receivable' | 'settled' | 'all'>(
     'payable'
   )
+  const [searchQuery, setSearchQuery] = useState('')
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   // Active Panel: 'none' | 'debt' | 'settle' | 'delete'
@@ -161,17 +163,30 @@ export function DebtsPage() {
   )
 
   const filteredDebts = useMemo(() => {
-    switch (filterTab) {
-      case 'payable':
-        return debts.filter((d) => d.type === 'payable' && d.status !== 'settled')
-      case 'receivable':
-        return debts.filter((d) => d.type === 'receivable' && d.status !== 'settled')
-      case 'settled':
-        return debts.filter((d) => d.status === 'settled')
-      default:
-        return debts
-    }
-  }, [debts, filterTab])
+    const byTab = (() => {
+      switch (filterTab) {
+        case 'payable':
+          return debts.filter((d) => d.type === 'payable' && d.status !== 'settled')
+        case 'receivable':
+          return debts.filter((d) => d.type === 'receivable' && d.status !== 'settled')
+        case 'settled':
+          return debts.filter((d) => d.status === 'settled')
+        default:
+          return debts
+      }
+    })()
+
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return byTab
+    return byTab.filter(
+      (d) =>
+        d.counterparty_name.toLowerCase().includes(q) ||
+        d.description.toLowerCase().includes(q) ||
+        (d.notes && d.notes.toLowerCase().includes(q)) ||
+        (d.disbursement_account?.name &&
+          d.disbursement_account.name.toLowerCase().includes(q))
+    )
+  }, [debts, filterTab, searchQuery])
 
   const closePanels = () => {
     setActivePanel('none')
@@ -1111,35 +1126,59 @@ export function DebtsPage() {
         )}
       </Modal>
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
-        {[
-          {
-            id: 'payable' as const,
-            label: `Hutang Aktif (${summary.openPayableCount})`,
-          },
-          {
-            id: 'receivable' as const,
-            label: `Piutang Aktif (${summary.openReceivableCount})`,
-          },
-          {
-            id: 'settled' as const,
-            label: `Lunas (${summary.settledCount})`,
-          },
-          {
-            id: 'all' as const,
-            label: `Semua (${debts.length})`,
-          },
-        ].map((tab) => (
-          <Button
-            key={tab.id}
-            size="sm"
-            variant={filterTab === tab.id ? 'primary' : 'outline'}
-            onClick={() => setFilterTab(tab.id)}
-          >
-            {tab.label}
-          </Button>
-        ))}
+      {/* Filter Tabs & Search */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-border pb-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            {
+              id: 'payable' as const,
+              label: `Hutang Aktif (${summary.openPayableCount})`,
+            },
+            {
+              id: 'receivable' as const,
+              label: `Piutang Aktif (${summary.openReceivableCount})`,
+            },
+            {
+              id: 'settled' as const,
+              label: `Lunas (${summary.settledCount})`,
+            },
+            {
+              id: 'all' as const,
+              label: `Semua (${debts.length})`,
+            },
+          ].map((tab) => (
+            <Button
+              key={tab.id}
+              size="sm"
+              variant={filterTab === tab.id ? 'primary' : 'outline'}
+              onClick={() => setFilterTab(tab.id)}
+            >
+              {tab.label}
+            </Button>
+          ))}
+        </div>
+
+        <div className="relative w-full md:w-72">
+          <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari pihak, deskripsi, catatan..."
+            aria-label="Cari hutang atau piutang"
+            className="w-full pl-9 pr-8 py-1.5 text-sm rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Hapus pencarian"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Debts List */}
@@ -1153,13 +1192,22 @@ export function DebtsPage() {
           <CardContent className="py-12 text-center space-y-3">
             <HandCoins className="h-10 w-10 mx-auto text-muted-foreground/50" />
             <div>
-              <p className="text-sm font-medium">Tidak ada catatan pada filter ini</p>
+              <p className="text-sm font-medium">
+                {searchQuery.trim()
+                  ? `Tidak ada catatan yang cocok dengan "${searchQuery.trim()}"`
+                  : 'Tidak ada catatan pada filter ini'}
+              </p>
               <p className="text-xs text-muted-foreground mt-1">
-                Catat hutang atau piutang keluarga untuk melacak kewajiban dan estimasi kekayaan
-                bersih secara akurat.
+                {searchQuery.trim()
+                  ? 'Coba kata kunci lain atau hapus pencarian untuk melihat semua catatan.'
+                  : 'Catat hutang atau piutang keluarga untuk melacak kewajiban dan estimasi kekayaan bersih secara akurat.'}
               </p>
             </div>
-            {canCreate && (
+            {searchQuery.trim() ? (
+              <Button size="sm" variant="outline" onClick={() => setSearchQuery('')}>
+                Reset Pencarian
+              </Button>
+            ) : canCreate && (
               <div className="flex justify-center gap-2">
                 <Button size="sm" variant="primary" onClick={() => openCreateDebt('payable')}>
                   Catat Hutang

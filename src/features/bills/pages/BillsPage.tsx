@@ -30,6 +30,7 @@ import {
   X,
   Calendar,
   Lock,
+  Search,
 } from 'lucide-react'
 
 const FREQUENCY_LABEL: Record<BillFrequency, string> = {
@@ -71,6 +72,7 @@ export function BillsPage() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [filterTab, setFilterTab] = useState<'unpaid' | 'urgent' | 'paid' | 'all'>('unpaid')
+  const [searchQuery, setSearchQuery] = useState('')
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   // Active Form: 'none' | 'bill' | 'pay'
@@ -152,11 +154,22 @@ export function BillsPage() {
   const summary = useMemo(() => summarizeBills(bills), [bills])
 
   const visibleBills = useMemo(() => {
-    if (filterTab === 'unpaid') return bills.filter((b) => b.status !== 'paid')
-    if (filterTab === 'urgent') return bills.filter((b) => b.evaluation.isUrgent)
-    if (filterTab === 'paid') return bills.filter((b) => b.status === 'paid')
-    return bills
-  }, [bills, filterTab])
+    const byTab = (() => {
+      if (filterTab === 'unpaid') return bills.filter((b) => b.status !== 'paid')
+      if (filterTab === 'urgent') return bills.filter((b) => b.evaluation.isUrgent)
+      if (filterTab === 'paid') return bills.filter((b) => b.status === 'paid')
+      return bills
+    })()
+
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return byTab
+    return byTab.filter(
+      (b) =>
+        b.name.toLowerCase().includes(q) ||
+        (b.notes && b.notes.toLowerCase().includes(q)) ||
+        (b.category?.name && b.category.name.toLowerCase().includes(q))
+    )
+  }, [bills, filterTab, searchQuery])
 
   const openCreateBill = () => {
     setSelectedBill(null)
@@ -726,29 +739,53 @@ export function BillsPage() {
         )}
       </Modal>
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2">
-        {(
-          [
-            { key: 'unpaid', label: `Belum Lunas (${summary.unpaidCount + summary.partiallyPaidCount})` },
-            { key: 'urgent', label: `Mendesak ≤ H-7 (${summary.urgentCount})` },
-            { key: 'paid', label: `Lunas (${summary.paidCount})` },
-            { key: 'all', label: `Semua (${bills.length})` },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setFilterTab(tab.key)}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-              filterTab === tab.key
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-card text-muted-foreground border-border hover:text-foreground'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Filter Tabs & Search */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              { key: 'unpaid', label: `Belum Lunas (${summary.unpaidCount + summary.partiallyPaidCount})` },
+              { key: 'urgent', label: `Mendesak ≤ H-7 (${summary.urgentCount})` },
+              { key: 'paid', label: `Lunas (${summary.paidCount})` },
+              { key: 'all', label: `Semua (${bills.length})` },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setFilterTab(tab.key)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                filterTab === tab.key
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'bg-card text-muted-foreground border-border hover:text-foreground'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full md:w-72">
+          <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari nama tagihan, kategori, catatan..."
+            aria-label="Cari tagihan"
+            className="w-full pl-9 pr-8 py-1.5 text-sm rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Hapus pencarian"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Bills List */}
@@ -764,12 +801,22 @@ export function BillsPage() {
               <CalendarClock className="h-6 w-6" />
             </div>
             <div className="space-y-1">
-              <h3 className="font-semibold text-lg">Tidak Ada Tagihan pada Tab Ini</h3>
+              <h3 className="font-semibold text-lg">
+                {searchQuery.trim()
+                  ? `Tidak Ada Tagihan untuk "${searchQuery.trim()}"`
+                  : 'Tidak Ada Tagihan pada Tab Ini'}
+              </h3>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                Jadwalkan tagihan rutin keluarga (listrik, internet, sewa, asuransi) agar selalu terpantau sebelum jatuh tempo.
+                {searchQuery.trim()
+                  ? 'Coba kata kunci lain atau hapus pencarian untuk melihat semua tagihan.'
+                  : 'Jadwalkan tagihan rutin keluarga (listrik, internet, sewa, asuransi) agar selalu terpantau sebelum jatuh tempo.'}
               </p>
             </div>
-            {canCreate && filterTab !== 'paid' && (
+            {searchQuery.trim() ? (
+              <Button variant="outline" onClick={() => setSearchQuery('')}>
+                Reset Pencarian
+              </Button>
+            ) : canCreate && filterTab !== 'paid' && (
               <Button variant="primary" onClick={openCreateBill} className="gap-2">
                 <PlusCircle className="h-4 w-4" />
                 Tambah Tagihan Pertama

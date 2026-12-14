@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/icons/myfinance_logo%20-%20Copy.jpg" alt="MyFinance Logo" width="120" style="border-radius: 16px;" />
+  <img src="public/icons/myfinance_logo.jpg" alt="MyFinance Logo" width="120" style="border-radius: 16px;" />
 </p>
 
 <h1 align="center">MyFinance — Personal & Family Finance Management (PWA)</h1>

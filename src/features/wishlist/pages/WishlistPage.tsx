@@ -34,6 +34,7 @@ import {
   X,
   Calendar,
   Lock,
+  Search,
 } from 'lucide-react'
 
 const GOAL_TYPE_META: Record<
@@ -63,6 +64,7 @@ export function WishlistPage() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [statusFilter, setStatusFilter] = useState<'active' | 'completed' | 'all'>('active')
+  const [searchQuery, setSearchQuery] = useState('')
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   // Active Panel: 'none' | 'goal' | 'allocate' | 'realize'
@@ -158,9 +160,17 @@ export function WishlistPage() {
   )
 
   const visibleGoals = useMemo(() => {
-    if (statusFilter === 'all') return goals
-    return goals.filter((g) => g.status === statusFilter)
-  }, [goals, statusFilter])
+    const byStatus =
+      statusFilter === 'all' ? goals : goals.filter((g) => g.status === statusFilter)
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return byStatus
+    return byStatus.filter(
+      (g) =>
+        g.name.toLowerCase().includes(q) ||
+        (g.notes && g.notes.toLowerCase().includes(q)) ||
+        (g.linked_account?.name && g.linked_account.name.toLowerCase().includes(q))
+    )
+  }, [goals, statusFilter, searchQuery])
 
   const openCreateGoal = () => {
     setSelectedGoal(null)
@@ -912,26 +922,50 @@ export function WishlistPage() {
         )}
       </Modal>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2">
-        {(['active', 'completed', 'all'] as const).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setStatusFilter(tab)}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-              statusFilter === tab
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-card text-muted-foreground border-border hover:text-foreground'
-            }`}
-          >
-            {tab === 'active'
-              ? `Aktif (${summary.activeCount})`
-              : tab === 'completed'
-              ? `Tercapai (${summary.completedCount})`
-              : `Semua (${goals.length})`}
-          </button>
-        ))}
+      {/* Filter Tabs & Search */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {(['active', 'completed', 'all'] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setStatusFilter(tab)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                statusFilter === tab
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'bg-card text-muted-foreground border-border hover:text-foreground'
+              }`}
+            >
+              {tab === 'active'
+                ? `Aktif (${summary.activeCount})`
+                : tab === 'completed'
+                ? `Tercapai (${summary.completedCount})`
+                : `Semua (${goals.length})`}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full md:w-72">
+          <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari nama target, rekening, catatan..."
+            aria-label="Cari wishlist atau target tabungan"
+            className="w-full pl-9 pr-8 py-1.5 text-sm rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Hapus pencarian"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Goals Grid */}
@@ -947,12 +981,22 @@ export function WishlistPage() {
               <Sparkles className="h-6 w-6" />
             </div>
             <div className="space-y-1">
-              <h3 className="font-semibold text-lg">Belum Ada Target Finansial</h3>
+              <h3 className="font-semibold text-lg">
+                {searchQuery.trim()
+                  ? `Tidak Ada Target untuk "${searchQuery.trim()}"`
+                  : 'Belum Ada Target Finansial'}
+              </h3>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                Buat target Dana Darurat, Tabungan Impian, atau Wishlist pembelian dan pantau progres alokasi bulanannya.
+                {searchQuery.trim()
+                  ? 'Coba kata kunci lain atau hapus pencarian untuk melihat semua target.'
+                  : 'Buat target Dana Darurat, Tabungan Impian, atau Wishlist pembelian dan pantau progres alokasi bulanannya.'}
               </p>
             </div>
-            {canCreate && statusFilter !== 'completed' && (
+            {searchQuery.trim() ? (
+              <Button variant="outline" onClick={() => setSearchQuery('')}>
+                Reset Pencarian
+              </Button>
+            ) : canCreate && statusFilter !== 'completed' && (
               <Button variant="primary" onClick={openCreateGoal} className="gap-2">
                 <PlusCircle className="h-4 w-4" />
                 Buat Target Pertama
