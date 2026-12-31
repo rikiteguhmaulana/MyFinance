@@ -15,8 +15,12 @@ export interface DebtsSummary {
   openPayableCount: number;
   openReceivableCount: number;
   settledCount: number;
+  settledPayableCount: number;
+  settledReceivableCount: number;
   totalOpenPayable: number;
   totalOpenReceivable: number;
+  totalSettledPayable: number;
+  totalSettledReceivable: number;
   netDebtPosition: number;
   estimatedNetWorth: number;
 }
@@ -69,12 +73,24 @@ export function summarizeDebts(
   let openPayableCount = 0;
   let openReceivableCount = 0;
   let settledCount = 0;
+  let settledPayableCount = 0;
+  let settledReceivableCount = 0;
   let totalOpenPayable = new Decimal(0);
   let totalOpenReceivable = new Decimal(0);
+  let totalSettledPayable = new Decimal(0);
+  let totalSettledReceivable = new Decimal(0);
 
   for (const item of items) {
     if (item.status === 'settled' || item.evaluation.remainingAmount <= 0) {
       settledCount++;
+      const settledAmt = new Decimal(item.evaluation.settledAmount);
+      if (item.type === 'payable') {
+        settledPayableCount++;
+        totalSettledPayable = totalSettledPayable.plus(settledAmt);
+      } else {
+        settledReceivableCount++;
+        totalSettledReceivable = totalSettledReceivable.plus(settledAmt);
+      }
       continue;
     }
 
@@ -97,8 +113,12 @@ export function summarizeDebts(
     openPayableCount,
     openReceivableCount,
     settledCount,
+    settledPayableCount,
+    settledReceivableCount,
     totalOpenPayable: totalOpenPayable.toNumber(),
     totalOpenReceivable: totalOpenReceivable.toNumber(),
+    totalSettledPayable: totalSettledPayable.toNumber(),
+    totalSettledReceivable: totalSettledReceivable.toNumber(),
     netDebtPosition: netDebtPosition.toNumber(),
     estimatedNetWorth: estimatedNetWorth.toNumber(),
   };

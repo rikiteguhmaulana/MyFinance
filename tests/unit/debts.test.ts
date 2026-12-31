@@ -97,8 +97,12 @@ describe('Phase 6 Debts & Net Worth Math Engine', () => {
     expect(summary.openPayableCount).toBe(1);
     expect(summary.openReceivableCount).toBe(1);
     expect(summary.settledCount).toBe(1);
+    expect(summary.settledPayableCount).toBe(1);
+    expect(summary.settledReceivableCount).toBe(0);
     expect(summary.totalOpenPayable).toBe(7_000_000);
     expect(summary.totalOpenReceivable).toBe(4_500_000);
+    expect(summary.totalSettledPayable).toBe(2_000_000);
+    expect(summary.totalSettledReceivable).toBe(0);
     expect(summary.netDebtPosition).toBe(-2_500_000);
     expect(summary.estimatedNetWorth).toBe(12_500_000);
   });

@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
+import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { useAuth } from '@/contexts/AuthContext'
 import { useFamily } from '@/contexts/FamilyContext'
 import {
@@ -94,10 +95,12 @@ export function WishlistPage() {
   const [realizeDate, setRealizeDate] = useState(todayStr)
   const [realizeDescription, setRealizeDescription] = useState('')
 
-  // History drawer per goal
+  // History drawer per goal & confirmation modals
   const [expandedGoalId, setExpandedGoalId] = useState<string | null>(null)
   const [allocHistory, setAllocHistory] = useState<GoalAllocationRow[]>([])
   const [loadingHistory, setLoadingHistory] = useState(false)
+  const [completingGoal, setCompletingGoal] = useState<SavingsGoalWithProgress | null>(null)
+  const [deletingGoal, setDeletingGoal] = useState<SavingsGoalWithProgress | null>(null)
 
   const isFamilyArchived = activeFamily?.lifecycle_status === 'archived'
   const isFamilyMode = activeFamily?.workspace_mode === 'family'
@@ -363,16 +366,20 @@ export function WishlistPage() {
     }
   }
 
-  const handleCompleteGoal = async (g: SavingsGoalWithProgress) => {
-    if (!confirm(`Tandai target "${g.name}" sebagai Tercapai tanpa membuat transaksi pengeluaran? (Cocok untuk Dana Darurat / Tabungan yang uangnya tetap di rekening).`)) {
-      return
-    }
+  const handleCompleteGoal = (g: SavingsGoalWithProgress) => {
+    setCompletingGoal(g)
+  }
+
+  const executeCompleteGoal = async () => {
+    if (!completingGoal) return
     setBusy(true)
     setFeedback(null)
     try {
-      await goalsService.completeGoal(g.id)
+      await goalsService.completeGoal(completingGoal.id)
+      const doneName = completingGoal.name
+      setCompletingGoal(null)
       await loadData()
-      setFeedback({ type: 'success', text: `Selamat! Target "${g.name}" berhasil ditandai Tercapai.` })
+      setFeedback({ type: 'success', text: `Selamat! Target "${doneName}" berhasil ditandai Tercapai.` })
     } catch (err: any) {
       setFeedback({ type: 'error', text: err?.message || 'Gagal menyelesaikan target.' })
     } finally {
@@ -380,14 +387,20 @@ export function WishlistPage() {
     }
   }
 
-  const handleDeleteGoal = async (g: SavingsGoalWithProgress) => {
-    if (!confirm(`Hapus target "${g.name}" beserta riwayat alokasi perencanaannya?`)) return
+  const handleDeleteGoal = (g: SavingsGoalWithProgress) => {
+    setDeletingGoal(g)
+  }
+
+  const executeDeleteGoal = async () => {
+    if (!deletingGoal) return
     setBusy(true)
     setFeedback(null)
     try {
-      await goalsService.deleteGoal(g.id)
+      await goalsService.deleteGoal(deletingGoal.id)
+      const deletedName = deletingGoal.name
+      setDeletingGoal(null)
       await loadData()
-      setFeedback({ type: 'success', text: `Target "${g.name}" berhasil dihapus.` })
+      setFeedback({ type: 'success', text: `Target "${deletedName}" berhasil dihapus.` })
     } catch (err: any) {
       setFeedback({ type: 'error', text: err?.message || 'Gagal menghapus target.' })
     } finally {
@@ -396,18 +409,18 @@ export function WishlistPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Wishlist &amp; Target Tabungan</h2>
-          <p className="text-sm text-muted-foreground">
+      <div className="flex flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-4">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Wishlist &amp; Target Tabungan</h2>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Alokasi perencanaan tujuan finansial <strong>{activeFamily?.name}</strong> tanpa mengurangi saldo rekening riil sebelum waktu pembelian.
           </p>
         </div>
 
         {canCreate && (
-          <Button variant="primary" size="sm" onClick={openCreateGoal} className="gap-2 self-start sm:self-auto">
+          <Button variant="primary" size="sm" onClick={openCreateGoal} className="gap-1.5 sm:gap-2 shrink-0">
             <PlusCircle className="h-4 w-4" />
             Target Baru
           </Button>
@@ -448,34 +461,46 @@ export function WishlistPage() {
       )}
 
       {/* KPI Strip */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-1">
-            <CardDescription>Total Target Aktif</CardDescription>
-            <CardTitle className="text-xl font-bold">{formatCurrencyIDR(summary.totalActiveTarget)}</CardTitle>
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+        <Card className="min-w-0">
+          <CardHeader className="p-2.5 pb-0.5 sm:p-6 sm:pb-1">
+            <CardDescription className="text-[11px] sm:text-sm truncate">
+              Total Target Aktif
+            </CardDescription>
+            <CardTitle className="text-base sm:text-xl font-bold tracking-tight truncate tabular-nums">
+              {formatCurrencyIDR(summary.totalActiveTarget)}
+            </CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">{summary.activeCount} target sedang berjalan</p>
+          <CardContent className="p-2.5 pt-0 sm:p-6 sm:pt-0">
+            <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
+              {summary.activeCount} target sedang berjalan
+            </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="pb-1">
-            <CardDescription>Total Dialokasikan (Perencanaan)</CardDescription>
-            <CardTitle className="text-xl font-bold text-primary">
+        <Card className="min-w-0">
+          <CardHeader className="p-2.5 pb-0.5 sm:p-6 sm:pb-1">
+            <CardDescription className="text-[11px] sm:text-sm truncate">
+              Total Dialokasikan (Perencanaan)
+            </CardDescription>
+            <CardTitle className="text-base sm:text-xl font-bold tracking-tight truncate tabular-nums text-primary">
               {formatCurrencyIDR(summary.totalActiveAllocated)}
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">Bukan transaksi pengeluaran</p>
+          <CardContent className="p-2.5 pt-0 sm:p-6 sm:pt-0">
+            <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
+              Bukan transaksi pengeluaran
+            </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="pb-1">
-            <CardDescription>Saldo Likuid Belum Dialokasikan</CardDescription>
+        <Card className="min-w-0">
+          <CardHeader className="p-2.5 pb-0.5 sm:p-6 sm:pb-1">
+            <CardDescription className="text-[11px] sm:text-sm truncate">
+              Saldo Likuid Belum Dialokasikan
+            </CardDescription>
             <CardTitle
-              className={`text-xl font-bold ${
+              className={`text-base sm:text-xl font-bold tracking-tight truncate tabular-nums ${
                 summary.isOverAllocated
                   ? 'text-destructive'
                   : 'text-emerald-600 dark:text-emerald-400'
@@ -484,22 +509,26 @@ export function WishlistPage() {
               {formatCurrencyIDR(summary.unallocatedLiquidBalance)}
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">
+          <CardContent className="p-2.5 pt-0 sm:p-6 sm:pt-0">
+            <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
               Dari saldo likuid {formatCurrencyIDR(totalLiquidBalance)}
             </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="pb-1">
-            <CardDescription>Target Tercapai</CardDescription>
-            <CardTitle className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+        <Card className="min-w-0">
+          <CardHeader className="p-2.5 pb-0.5 sm:p-6 sm:pb-1">
+            <CardDescription className="text-[11px] sm:text-sm truncate">
+              Target Tercapai
+            </CardDescription>
+            <CardTitle className="text-base sm:text-xl font-bold tracking-tight truncate tabular-nums text-emerald-600 dark:text-emerald-400">
               {summary.completedCount} Target
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">Wishlist &amp; tabungan selesai</p>
+          <CardContent className="p-2.5 pt-0 sm:p-6 sm:pt-0">
+            <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
+              Wishlist &amp; tabungan selesai
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -1252,6 +1281,47 @@ export function WishlistPage() {
           })}
         </div>
       )}
+
+      <ConfirmModal
+        open={!!completingGoal}
+        onClose={() => setCompletingGoal(null)}
+        onConfirm={executeCompleteGoal}
+        title="Tandai Target Tercapai?"
+        description={
+          completingGoal ? (
+            <>
+              Tandai target <strong>{completingGoal.name}</strong> sebagai Tercapai tanpa membuat
+              transaksi pengeluaran? (Cocok untuk Dana Darurat atau Tabungan yang uangnya tetap di
+              rekening.)
+            </>
+          ) : null
+        }
+        confirmLabel="Ya, Tandai Tercapai"
+        cancelLabel="Batal"
+        variant="primary"
+        busy={busy}
+        busyLabel="Memproses..."
+      />
+
+      <ConfirmModal
+        open={!!deletingGoal}
+        onClose={() => setDeletingGoal(null)}
+        onConfirm={executeDeleteGoal}
+        title="Hapus Target & Wishlist?"
+        description={
+          deletingGoal ? (
+            <>
+              Hapus target <strong>{deletingGoal.name}</strong> beserta riwayat alokasi
+              perencanaannya?
+            </>
+          ) : null
+        }
+        confirmLabel="Ya, Hapus"
+        cancelLabel="Batal"
+        variant="destructive"
+        busy={busy}
+        busyLabel="Menghapus..."
+      />
     </div>
   )
 }

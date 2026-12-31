@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
+import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { useAuth } from '@/contexts/AuthContext'
 import { useFamily } from '@/contexts/FamilyContext'
 import { backupService } from '@/services/backup.service'
@@ -44,6 +45,7 @@ export function SettingsPage() {
   const [fullName, setFullName] = useState('')
   const [avatarUrl, setAvatarUrl] = useState('')
   const [saving, setSaving] = useState(false)
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -93,6 +95,7 @@ export function SettingsPage() {
     setLoggingOut(true)
     try {
       await signOut()
+      setLogoutModalOpen(false)
       navigate('/login', { replace: true })
     } catch (err) {
       console.error('Failed to logout:', err)
@@ -222,7 +225,7 @@ export function SettingsPage() {
         <Button
           variant="outline"
           disabled={loggingOut}
-          onClick={handleLogout}
+          onClick={() => setLogoutModalOpen(true)}
           className="gap-2 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive self-start sm:self-auto"
         >
           <LogOut className="h-4 w-4" />
@@ -726,6 +729,19 @@ export function SettingsPage() {
           </CardContent>
         </Card>
       </Modal>
+      {/* Logout Confirmation Modal (Ya / Tidak) */}
+      <ConfirmModal
+        open={logoutModalOpen}
+        onClose={() => setLogoutModalOpen(false)}
+        onConfirm={handleLogout}
+        title="Keluar dari Akun?"
+        description={`Apakah Anda yakin ingin keluar dari akun ${user?.email || 'Anda'}?`}
+        confirmLabel="Ya, Keluar"
+        cancelLabel="Tidak"
+        variant="destructive"
+        busy={loggingOut}
+        busyLabel="Sedang Keluar..."
+      />
     </div>
   )
 }

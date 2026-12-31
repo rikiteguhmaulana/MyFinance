@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
+import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { useAuth } from '@/contexts/AuthContext'
 import { useFamily } from '@/contexts/FamilyContext'
 import {
@@ -78,6 +79,7 @@ export function BillsPage() {
   // Active Form: 'none' | 'bill' | 'pay'
   const [activePanel, setActivePanel] = useState<'none' | 'bill' | 'pay'>('none')
   const [selectedBill, setSelectedBill] = useState<BillWithEvaluation | null>(null)
+  const [deletingBill, setDeletingBill] = useState<BillWithEvaluation | null>(null)
 
   // Bill Create/Edit Form State
   const [name, setName] = useState('')
@@ -324,14 +326,20 @@ export function BillsPage() {
     }
   }
 
-  const handleDeleteBill = async (b: BillWithEvaluation) => {
-    if (!confirm(`Hapus jadwal tagihan "${b.name}"?`)) return
+  const handleDeleteBill = (b: BillWithEvaluation) => {
+    setDeletingBill(b)
+  }
+
+  const executeDeleteBill = async () => {
+    if (!deletingBill) return
     setBusy(true)
     setFeedback(null)
     try {
-      await billsService.deleteBill(b.id)
+      await billsService.deleteBill(deletingBill.id)
+      const deletedName = deletingBill.name
+      setDeletingBill(null)
       await loadData()
-      setFeedback({ type: 'success', text: `Tagihan "${b.name}" berhasil dihapus.` })
+      setFeedback({ type: 'success', text: `Tagihan "${deletedName}" berhasil dihapus.` })
     } catch (err: any) {
       setFeedback({ type: 'error', text: err?.message || 'Gagal menghapus tagihan.' })
     } finally {
@@ -1009,6 +1017,25 @@ export function BillsPage() {
           })}
         </div>
       )}
+
+      <ConfirmModal
+        open={!!deletingBill}
+        onClose={() => setDeletingBill(null)}
+        onConfirm={executeDeleteBill}
+        title="Hapus Tagihan?"
+        description={
+          deletingBill ? (
+            <>
+              Hapus jadwal tagihan <strong>{deletingBill.name}</strong>?
+            </>
+          ) : null
+        }
+        confirmLabel="Ya, Hapus"
+        cancelLabel="Batal"
+        variant="destructive"
+        busy={busy}
+        busyLabel="Menghapus..."
+      />
     </div>
   )
 }

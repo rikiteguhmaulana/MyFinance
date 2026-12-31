@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
+import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { useAuth } from '@/contexts/AuthContext'
 import { useFamily } from '@/contexts/FamilyContext'
 import {
@@ -103,6 +104,10 @@ export function DebtsPage() {
   const [expandedDebtId, setExpandedDebtId] = useState<string | null>(null)
   const [settlements, setSettlements] = useState<DebtSettlementWithAccount[]>([])
   const [loadingSettlements, setLoadingSettlements] = useState(false)
+  const [deletingSettlementTarget, setDeletingSettlementTarget] = useState<{
+    debt: DebtWithEvaluation
+    settlement: DebtSettlementWithAccount
+  } | null>(null)
 
   const isFamilyArchived = activeFamily?.lifecycle_status === 'archived'
   const isFamilyMode = activeFamily?.workspace_mode === 'family'
@@ -477,20 +482,23 @@ export function DebtsPage() {
     }
   }
 
-  const handleDeleteSettlement = async (
+  const handleDeleteSettlement = (
     debt: DebtWithEvaluation,
     settlement: DebtSettlementWithAccount
   ) => {
     if (!activeFamily || !canCreate) return
-    const ok = window.confirm(
-      `Hapus riwayat pelunasan tanggal ${formatDateID(settlement.settlement_date)} sebesar ${formatCurrencyIDR(settlement.principal_amount)}? Saldo rekening "${settlement.account?.name || 'terkait'}", transaksi bunga (jika ada), dan sisa pokok akan otomatis dikembalikan.`
-    )
-    if (!ok) return
+    setDeletingSettlementTarget({ debt, settlement })
+  }
+
+  const executeDeleteSettlement = async () => {
+    if (!activeFamily || !canCreate || !deletingSettlementTarget) return
+    const { debt, settlement } = deletingSettlementTarget
 
     try {
       setBusy(true)
       setFeedback(null)
       await debtsService.deleteSettlement(settlement.id)
+      setDeletingSettlementTarget(null)
       setFeedback({
         type: 'success',
         text: 'Riwayat pelunasan berhasil dihapus; saldo rekening, transaksi bunga, dan sisa pokok telah disinkronkan.',
@@ -601,45 +609,51 @@ export function DebtsPage() {
       )}
 
       {/* 4 KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Hutang Aktif</CardTitle>
-            <ArrowDownLeft className="h-4 w-4 text-rose-500" />
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] sm:text-sm font-medium truncate">
+              Total Hutang Aktif
+            </CardTitle>
+            <ArrowDownLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-500 shrink-0" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-rose-600 dark:text-rose-400">
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="text-base sm:text-2xl font-bold tracking-tight truncate tabular-nums text-rose-600 dark:text-rose-400">
               {formatCurrencyIDR(summary.totalOpenPayable)}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-1 truncate">
               {summary.openPayableCount} kewajiban belum lunas
             </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Piutang Aktif</CardTitle>
-            <ArrowUpRight className="h-4 w-4 text-emerald-500" />
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] sm:text-sm font-medium truncate">
+              Total Piutang Aktif
+            </CardTitle>
+            <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-500 shrink-0" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="text-base sm:text-2xl font-bold tracking-tight truncate tabular-nums text-emerald-600 dark:text-emerald-400">
               {formatCurrencyIDR(summary.totalOpenReceivable)}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-1 truncate">
               {summary.openReceivableCount} tagihan piutang belum lunas
             </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Posisi Bersih Pinjaman</CardTitle>
-            <Scale className="h-4 w-4 text-primary" />
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] sm:text-sm font-medium truncate">
+              Posisi Bersih Pinjaman
+            </CardTitle>
+            <Scale className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary shrink-0" />
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
             <div
-              className={`text-2xl font-bold ${
+              className={`text-base sm:text-2xl font-bold tracking-tight truncate tabular-nums ${
                 summary.netDebtPosition >= 0
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : 'text-rose-600 dark:text-rose-400'
@@ -648,19 +662,62 @@ export function DebtsPage() {
               {summary.netDebtPosition >= 0 ? '+' : ''}
               {formatCurrencyIDR(summary.netDebtPosition)}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">Piutang Aktif − Hutang Aktif</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-1 truncate">
+              Piutang Aktif − Hutang Aktif
+            </p>
           </CardContent>
         </Card>
 
-        <Card className="border-primary/30 bg-primary/5">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Estimasi Kekayaan Bersih</CardTitle>
-            <Landmark className="h-4 w-4 text-primary" />
+        <Card className="min-w-0 border-primary/30 bg-primary/5">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] sm:text-sm font-medium truncate">
+              Estimasi Kekayaan Bersih
+            </CardTitle>
+            <Landmark className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary shrink-0" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatCurrencyIDR(summary.estimatedNetWorth)}</div>
-            <p className="text-xs text-muted-foreground mt-1">
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="text-base sm:text-2xl font-bold tracking-tight truncate tabular-nums">
+              {formatCurrencyIDR(summary.estimatedNetWorth)}
+            </div>
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-1 truncate">
               Likuid ({formatCurrencyIDR(totalLiquidBalance)}) + Piutang − Hutang
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* 2 Settled Summary Cards (2-column layout) */}
+      <div className="grid grid-cols-2 gap-2 sm:gap-4">
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] sm:text-sm font-medium truncate">
+              Total Hutang Lunas
+            </CardTitle>
+            <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-500 shrink-0" />
+          </CardHeader>
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="text-base sm:text-2xl font-bold tracking-tight truncate tabular-nums text-emerald-600 dark:text-emerald-400">
+              {formatCurrencyIDR(summary.totalSettledPayable)}
+            </div>
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-1 truncate">
+              {summary.settledPayableCount} hutang sudah lunas
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] sm:text-sm font-medium truncate">
+              Piutang Sudah Dibayar
+            </CardTitle>
+            <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-sky-500 shrink-0" />
+          </CardHeader>
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="text-base sm:text-2xl font-bold tracking-tight truncate tabular-nums text-sky-600 dark:text-sky-400">
+              {formatCurrencyIDR(summary.totalSettledReceivable)}
+            </div>
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-1 truncate">
+              {summary.settledReceivableCount} piutang sudah lunas
             </p>
           </CardContent>
         </Card>
@@ -1462,6 +1519,33 @@ export function DebtsPage() {
           })}
         </div>
       )}
+
+      <ConfirmModal
+        open={!!deletingSettlementTarget}
+        onClose={() => setDeletingSettlementTarget(null)}
+        onConfirm={executeDeleteSettlement}
+        title="Hapus Riwayat Pelunasan?"
+        description={
+          deletingSettlementTarget ? (
+            <>
+              Hapus riwayat pelunasan tanggal{' '}
+              <strong>{formatDateID(deletingSettlementTarget.settlement.settlement_date)}</strong>{' '}
+              sebesar{' '}
+              <strong>
+                {formatCurrencyIDR(deletingSettlementTarget.settlement.principal_amount)}
+              </strong>
+              ? Saldo rekening{' '}
+              <strong>{deletingSettlementTarget.settlement.account?.name || 'terkait'}</strong>,
+              transaksi bunga (jika ada), dan sisa pokok akan otomatis dikembalikan.
+            </>
+          ) : null
+        }
+        confirmLabel="Ya, Hapus"
+        cancelLabel="Batal"
+        variant="destructive"
+        busy={busy}
+        busyLabel="Menghapus..."
+      />
     </div>
   )
 }

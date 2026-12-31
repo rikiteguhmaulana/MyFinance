@@ -565,61 +565,61 @@ export function ReportsPage() {
       ) : (
         <>
           {/* 4 Executive KPI Cards */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-medium text-muted-foreground">
+          <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+            <Card className="min-w-0">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+                <CardTitle className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">
                   Total Pemasukan
                 </CardTitle>
-                <ArrowUpRight className="h-4 w-4 text-emerald-500" />
+                <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-500 shrink-0" />
               </CardHeader>
-              <CardContent className="space-y-1">
-                <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
+              <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0 space-y-1">
+                <div className="text-base sm:text-2xl font-bold font-mono tracking-tight truncate tabular-nums text-emerald-600 dark:text-emerald-400">
                   {formatCurrencyIDR(comparison.current.totalIncome)}
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px]">
                   <DeltaPill pct={comparison.incomeDeltaPct} delta={comparison.incomeDelta} />
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-muted-foreground truncate">
                     {comparison.current.incomeCount} tx
                   </span>
                 </div>
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-medium text-muted-foreground">
+            <Card className="min-w-0">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+                <CardTitle className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">
                   Total Pengeluaran
                 </CardTitle>
-                <ArrowDownRight className="h-4 w-4 text-rose-500" />
+                <ArrowDownRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-500 shrink-0" />
               </CardHeader>
-              <CardContent className="space-y-1">
-                <div className="text-2xl font-bold font-mono text-rose-600 dark:text-rose-400">
+              <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0 space-y-1">
+                <div className="text-base sm:text-2xl font-bold font-mono tracking-tight truncate tabular-nums text-rose-600 dark:text-rose-400">
                   {formatCurrencyIDR(comparison.current.totalExpense)}
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px]">
                   <DeltaPill
                     pct={comparison.expenseDeltaPct}
                     delta={comparison.expenseDelta}
                     invertGood
                   />
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-muted-foreground truncate">
                     ~{formatCompactIDR(comparison.current.averageDailyExpense)}/hr
                   </span>
                 </div>
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-medium text-muted-foreground">
+            <Card className="min-w-0">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+                <CardTitle className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">
                   Arus Kas Bersih
                 </CardTitle>
-                <ArrowLeftRight className="h-4 w-4 text-primary" />
+                <ArrowLeftRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary shrink-0" />
               </CardHeader>
-              <CardContent className="space-y-1">
+              <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0 space-y-1">
                 <div
-                  className={`text-2xl font-bold font-mono ${
+                  className={`text-base sm:text-2xl font-bold font-mono tracking-tight truncate tabular-nums ${
                     comparison.current.netCashFlow >= 0
                       ? 'text-emerald-600 dark:text-emerald-400'
                       : 'text-rose-600 dark:text-rose-400'
@@ -628,14 +628,14 @@ export function ReportsPage() {
                   {comparison.current.netCashFlow >= 0 ? '+' : ''}
                   {formatCurrencyIDR(comparison.current.netCashFlow)}
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px]">
                   <DeltaPill
                     pct={comparison.netCashFlowDeltaPct}
                     delta={comparison.netCashFlowDelta}
                   />
                   {comparison.current.transferCount > 0 && (
                     <span
-                      className="text-[11px] text-muted-foreground"
+                      className="text-muted-foreground truncate"
                       title="Transfer antar akun tidak dihitung sebagai pemasukan/pengeluaran"
                     >
                       {comparison.current.transferCount} transfer
@@ -645,15 +645,15 @@ export function ReportsPage() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-medium text-muted-foreground">
+            <Card className="min-w-0">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+                <CardTitle className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">
                   Rasio Tabungan
                 </CardTitle>
-                <PiggyBank className="h-4 w-4 text-primary" />
+                <PiggyBank className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary shrink-0" />
               </CardHeader>
-              <CardContent className="space-y-1.5">
-                <div className="text-2xl font-bold font-mono">
+              <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0 space-y-1.5">
+                <div className="text-base sm:text-2xl font-bold font-mono tracking-tight truncate tabular-nums">
                   {comparison.current.savingsRatePct !== null
                     ? `${comparison.current.savingsRatePct}%`
                     : '—'}
@@ -921,7 +921,7 @@ export function ReportsPage() {
           {/* Secondary Grid: Period Comparison Chart + Top 5 Expenses */}
           <div className="grid gap-6 lg:grid-cols-2">
             {/* Period-over-Period Comparison */}
-            <Card>
+            <Card className="min-w-0 overflow-hidden">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">Perbandingan Periode</CardTitle>
                 <CardDescription>
@@ -929,22 +929,23 @@ export function ReportsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="h-[220px] w-full">
+                <div className="h-[220px] w-full min-w-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={comparisonChartData}
-                      margin={{ top: 10, right: 8, left: -10, bottom: 0 }}
+                      margin={{ top: 10, right: 12, left: -14, bottom: 0 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.12} />
                       <XAxis
                         dataKey="metric"
-                        tick={{ fontSize: 11, fill: 'currentColor' }}
+                        interval={0}
+                        tick={{ fontSize: 10, fill: 'currentColor' }}
                         tickLine={false}
                         axisLine={false}
                       />
                       <YAxis
                         tickFormatter={formatCompactIDR}
-                        tick={{ fontSize: 11, fill: 'currentColor' }}
+                        tick={{ fontSize: 10, fill: 'currentColor' }}
                         tickLine={false}
                         axisLine={false}
                       />
@@ -954,23 +955,25 @@ export function ReportsPage() {
                         dataKey="Periode Lalu"
                         fill="#64748B"
                         radius={[4, 4, 0, 0]}
-                        maxBarSize={36}
+                        maxBarSize={32}
                       />
                       <Bar
                         dataKey="Periode Ini"
                         fill="#10B981"
                         radius={[4, 4, 0, 0]}
-                        maxBarSize={36}
+                        maxBarSize={32}
                       />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border text-xs">
-                  <div className="p-2.5 rounded-lg bg-muted/35">
-                    <p className="text-[11px] text-muted-foreground">Selisih Masuk</p>
+                  <div className="min-w-0 p-2 sm:p-2.5 rounded-lg bg-muted/35">
+                    <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
+                      Selisih Masuk
+                    </p>
                     <p
-                      className={`font-mono font-bold mt-0.5 ${
+                      className={`font-mono font-bold mt-0.5 text-xs sm:text-sm truncate tabular-nums ${
                         comparison.incomeDelta >= 0
                           ? 'text-emerald-600 dark:text-emerald-400'
                           : 'text-rose-600 dark:text-rose-400'
@@ -980,10 +983,12 @@ export function ReportsPage() {
                       {formatCompactIDR(comparison.incomeDelta)}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-muted/35">
-                    <p className="text-[11px] text-muted-foreground">Selisih Keluar</p>
+                  <div className="min-w-0 p-2 sm:p-2.5 rounded-lg bg-muted/35">
+                    <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
+                      Selisih Keluar
+                    </p>
                     <p
-                      className={`font-mono font-bold mt-0.5 ${
+                      className={`font-mono font-bold mt-0.5 text-xs sm:text-sm truncate tabular-nums ${
                         comparison.expenseDelta <= 0
                           ? 'text-emerald-600 dark:text-emerald-400'
                           : 'text-rose-600 dark:text-rose-400'
@@ -993,10 +998,12 @@ export function ReportsPage() {
                       {formatCompactIDR(comparison.expenseDelta)}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-muted/35">
-                    <p className="text-[11px] text-muted-foreground">Selisih Bersih</p>
+                  <div className="min-w-0 p-2 sm:p-2.5 rounded-lg bg-muted/35">
+                    <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
+                      Selisih Bersih
+                    </p>
                     <p
-                      className={`font-mono font-bold mt-0.5 ${
+                      className={`font-mono font-bold mt-0.5 text-xs sm:text-sm truncate tabular-nums ${
                         comparison.netCashFlowDelta >= 0
                           ? 'text-emerald-600 dark:text-emerald-400'
                           : 'text-rose-600 dark:text-rose-400'
@@ -1011,11 +1018,11 @@ export function ReportsPage() {
             </Card>
 
             {/* Top 5 Largest Expenses */}
-            <Card>
+            <Card className="min-w-0 overflow-hidden">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base flex items-center gap-1.5">
-                  <Flame className="h-4 w-4 text-rose-500" />
-                  5 Pengeluaran Terbesar
+                  <Flame className="h-4 w-4 text-rose-500 shrink-0" />
+                  <span>5 Pengeluaran Terbesar</span>
                 </CardTitle>
                 <CardDescription>
                   Transaksi pengeluaran dengan nominal tertinggi pada {periodWindow.current.label}
@@ -1029,20 +1036,20 @@ export function ReportsPage() {
                 ) : (
                   <div className="divide-y divide-border">
                     {topExpenses.map((tx, idx) => (
-                      <div key={tx.id} className="py-3 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
+                      <div key={tx.id} className="py-3 flex items-center justify-between gap-2.5 min-w-0">
+                        <div className="flex items-center gap-2.5 flex-1 min-w-0">
                           <span className="h-6 w-6 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center justify-center shrink-0">
                             {idx + 1}
                           </span>
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold truncate">{tx.description}</p>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs sm:text-sm font-semibold truncate">{tx.description}</p>
                             <p className="text-[11px] text-muted-foreground truncate">
                               {formatDateID(tx.transaction_date)} •{' '}
                               {tx.category?.name || 'Tanpa Kategori'} • {tx.account?.name || 'Akun'}
                             </p>
                           </div>
                         </div>
-                        <span className="font-mono font-bold text-sm text-rose-600 dark:text-rose-400 shrink-0">
+                        <span className="font-mono font-bold text-xs sm:text-sm text-rose-600 dark:text-rose-400 shrink-0 whitespace-nowrap tabular-nums">
                           -{formatCurrencyIDR(tx.amount)}
                         </span>
                       </div>
@@ -1054,7 +1061,7 @@ export function ReportsPage() {
           </div>
 
           {/* Net Worth & Account Portfolio Distribution */}
-          <Card>
+          <Card className="min-w-0 overflow-hidden">
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
                 <Landmark className="h-4 w-4 text-primary" />
@@ -1065,31 +1072,31 @@ export function ReportsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="p-3.5 rounded-xl border border-border bg-muted/25">
-                  <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                    <Wallet className="h-3.5 w-3.5" />
-                    Total Saldo Likuid
+              <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+                <div className="min-w-0 p-2.5 sm:p-3.5 rounded-xl border border-border bg-muted/25">
+                  <p className="text-[11px] sm:text-xs text-muted-foreground flex items-center gap-1.5 truncate">
+                    <Wallet className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">Total Saldo Likuid</span>
                   </p>
-                  <p className="text-lg font-bold font-mono mt-1">
+                  <p className="text-sm sm:text-lg font-bold font-mono mt-1 truncate tabular-nums">
                     {formatCurrencyIDR(totalLiquidBalance)}
                   </p>
                 </div>
-                <div className="p-3.5 rounded-xl border border-border bg-muted/25">
-                  <p className="text-xs text-muted-foreground">Piutang Aktif</p>
-                  <p className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
+                <div className="min-w-0 p-2.5 sm:p-3.5 rounded-xl border border-border bg-muted/25">
+                  <p className="text-[11px] sm:text-xs text-muted-foreground truncate">Piutang Aktif</p>
+                  <p className="text-sm sm:text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1 truncate tabular-nums">
                     +{formatCurrencyIDR(debtsSummary.totalOpenReceivable)}
                   </p>
                 </div>
-                <div className="p-3.5 rounded-xl border border-border bg-muted/25">
-                  <p className="text-xs text-muted-foreground">Hutang Aktif</p>
-                  <p className="text-lg font-bold font-mono text-rose-600 dark:text-rose-400 mt-1">
+                <div className="min-w-0 p-2.5 sm:p-3.5 rounded-xl border border-border bg-muted/25">
+                  <p className="text-[11px] sm:text-xs text-muted-foreground truncate">Hutang Aktif</p>
+                  <p className="text-sm sm:text-lg font-bold font-mono text-rose-600 dark:text-rose-400 mt-1 truncate tabular-nums">
                     -{formatCurrencyIDR(debtsSummary.totalOpenPayable)}
                   </p>
                 </div>
-                <div className="p-3.5 rounded-xl border border-primary/35 bg-primary/5">
-                  <p className="text-xs text-muted-foreground">Estimasi Kekayaan Bersih</p>
-                  <p className="text-lg font-bold font-mono text-foreground mt-1">
+                <div className="min-w-0 p-2.5 sm:p-3.5 rounded-xl border border-primary/35 bg-primary/5">
+                  <p className="text-[11px] sm:text-xs text-muted-foreground truncate">Estimasi Kekayaan Bersih</p>
+                  <p className="text-sm sm:text-lg font-bold font-mono text-foreground mt-1 truncate tabular-nums">
                     {formatCurrencyIDR(debtsSummary.estimatedNetWorth)}
                   </p>
                 </div>
@@ -1127,7 +1134,7 @@ export function ReportsPage() {
 
           {/* Family Member Contribution Breakdown (Owner & Admin in Family Mode ONLY) */}
           {canInspectMembers && memberBreakdown.length > 0 && (
-            <Card>
+            <Card className="min-w-0 overflow-hidden">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
                   <Users className="h-4 w-4 text-primary" />
@@ -1139,35 +1146,41 @@ export function ReportsPage() {
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full min-w-[620px] text-xs sm:text-sm border-collapse">
                     <thead>
                       <tr className="border-b border-border text-xs text-muted-foreground">
-                        <th className="py-2 text-left font-medium">Anggota</th>
-                        <th className="py-2 text-left font-medium">Peran</th>
-                        <th className="py-2 text-right font-medium">Transaksi</th>
-                        <th className="py-2 text-right font-medium">Pemasukan</th>
-                        <th className="py-2 text-right font-medium">Pengeluaran</th>
-                        <th className="py-2 text-right font-medium">Arus Kas Bersih</th>
+                        <th className="sticky left-0 z-20 bg-card py-2 pr-3 text-left font-medium whitespace-nowrap border-r border-border/60 shadow-[4px_0_8px_-4px_rgba(0,0,0,0.3)]">
+                          Anggota
+                        </th>
+                        <th className="py-2 px-3 text-left font-medium whitespace-nowrap">Peran</th>
+                        <th className="py-2 px-3 text-right font-medium whitespace-nowrap">Transaksi</th>
+                        <th className="py-2 px-3 text-right font-medium whitespace-nowrap">Pemasukan</th>
+                        <th className="py-2 px-3 text-right font-medium whitespace-nowrap">Pengeluaran</th>
+                        <th className="py-2 pl-3 text-right font-medium whitespace-nowrap">Arus Kas Bersih</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
                       {memberBreakdown.map((m) => (
                         <tr key={m.userId} className="hover:bg-muted/25">
-                          <td className="py-2.5 font-medium">{m.name}</td>
-                          <td className="py-2.5">
+                          <td className="sticky left-0 z-20 bg-card py-2.5 pr-3 font-medium whitespace-nowrap border-r border-border/60 shadow-[4px_0_8px_-4px_rgba(0,0,0,0.3)] max-w-[140px] sm:max-w-none truncate">
+                            {m.name}
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <Badge variant="outline" className="text-[10px] capitalize">
                               {m.role}
                             </Badge>
                           </td>
-                          <td className="py-2.5 text-right text-muted-foreground">{m.txCount}</td>
-                          <td className="py-2.5 text-right font-mono text-emerald-600 dark:text-emerald-400">
+                          <td className="py-2.5 px-3 text-right text-muted-foreground whitespace-nowrap tabular-nums">
+                            {m.txCount}
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-mono text-emerald-600 dark:text-emerald-400 whitespace-nowrap tabular-nums">
                             +{formatCurrencyIDR(m.income)}
                           </td>
-                          <td className="py-2.5 text-right font-mono text-rose-600 dark:text-rose-400">
+                          <td className="py-2.5 px-3 text-right font-mono text-rose-600 dark:text-rose-400 whitespace-nowrap tabular-nums">
                             -{formatCurrencyIDR(m.expense)}
                           </td>
                           <td
-                            className={`py-2.5 text-right font-mono font-semibold ${
+                            className={`py-2.5 pl-3 text-right font-mono font-semibold whitespace-nowrap tabular-nums ${
                               m.netCashFlow >= 0
                                 ? 'text-emerald-600 dark:text-emerald-400'
                                 : 'text-rose-600 dark:text-rose-400'
@@ -1186,7 +1199,7 @@ export function ReportsPage() {
           )}
 
           {/* Detailed Period Ledger Preview */}
-          <Card>
+          <Card className="min-w-0 overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
               <div>
                 <CardTitle className="text-base">
@@ -1217,17 +1230,19 @@ export function ReportsPage() {
                 </p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs sm:text-sm">
+                  <table className="w-full min-w-[680px] text-xs sm:text-sm border-collapse">
                     <thead>
                       <tr className="border-b border-border text-xs text-muted-foreground">
-                        <th className="py-2 text-left font-medium">Tanggal</th>
-                        <th className="py-2 text-left font-medium">Deskripsi</th>
-                        <th className="py-2 text-left font-medium">Kategori / Jalur</th>
-                        <th className="py-2 text-left font-medium">Akun</th>
+                        <th className="sticky left-0 z-20 bg-card py-2 pr-3 text-left font-medium whitespace-nowrap border-r border-border/60 shadow-[4px_0_8px_-4px_rgba(0,0,0,0.3)]">
+                          Tanggal
+                        </th>
+                        <th className="py-2 px-3 text-left font-medium whitespace-nowrap">Deskripsi</th>
+                        <th className="py-2 px-3 text-left font-medium whitespace-nowrap">Kategori / Jalur</th>
+                        <th className="py-2 px-3 text-left font-medium whitespace-nowrap">Akun</th>
                         {canInspectMembers && (
-                          <th className="py-2 text-left font-medium">Pencatat</th>
+                          <th className="py-2 px-3 text-left font-medium whitespace-nowrap">Pencatat</th>
                         )}
-                        <th className="py-2 text-right font-medium">Nominal</th>
+                        <th className="py-2 pl-3 text-right font-medium whitespace-nowrap">Nominal</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
@@ -1236,13 +1251,13 @@ export function ReportsPage() {
                         const isExpense = tx.type === 'expense'
                         return (
                           <tr key={tx.id} className="hover:bg-muted/20">
-                            <td className="py-2.5 whitespace-nowrap text-muted-foreground">
+                            <td className="sticky left-0 z-20 bg-card py-2.5 pr-3 whitespace-nowrap text-muted-foreground border-r border-border/60 shadow-[4px_0_8px_-4px_rgba(0,0,0,0.3)]">
                               {formatDateID(tx.transaction_date)}
                             </td>
-                            <td className="py-2.5 font-medium max-w-[220px] truncate">
+                            <td className="py-2.5 px-3 font-medium max-w-[200px] truncate">
                               {tx.description}
                             </td>
-                            <td className="py-2.5">
+                            <td className="py-2.5 px-3 whitespace-nowrap">
                               {tx.type === 'transfer' ? (
                                 <Badge variant="secondary" className="text-[10px]">
                                   Transfer
@@ -1258,18 +1273,18 @@ export function ReportsPage() {
                                 <span className="text-muted-foreground">-</span>
                               )}
                             </td>
-                            <td className="py-2.5 text-muted-foreground whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-muted-foreground whitespace-nowrap">
                               {tx.type === 'transfer'
                                 ? `${tx.account?.name || '-'} → ${tx.destination_account?.name || '-'}`
                                 : tx.account?.name || '-'}
                             </td>
                             {canInspectMembers && (
-                              <td className="py-2.5 text-muted-foreground whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-muted-foreground whitespace-nowrap">
                                 {tx.creator?.full_name || '-'}
                               </td>
                             )}
                             <td
-                              className={`py-2.5 text-right font-mono font-semibold whitespace-nowrap ${
+                              className={`py-2.5 pl-3 text-right font-mono font-semibold whitespace-nowrap tabular-nums ${
                                 isIncome
                                   ? 'text-emerald-600 dark:text-emerald-400'
                                   : isExpense

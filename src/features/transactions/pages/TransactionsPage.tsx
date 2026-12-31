@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
+import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { useAuth } from '@/contexts/AuthContext'
 import { useFamily } from '@/contexts/FamilyContext'
 import {
@@ -84,8 +85,9 @@ export function TransactionsPage() {
   const [transferDescription, setTransferDescription] = useState('Transfer Antar Akun')
   const [transferNotes, setTransferNotes] = useState('')
 
-  // Edit Form State
+  // Edit & Delete Form State
   const [editingTx, setEditingTx] = useState<TransactionWithRelations | null>(null)
+  const [deletingTx, setDeletingTx] = useState<TransactionWithRelations | null>(null)
   const [editError, setEditError] = useState<string | null>(null)
 
   const closeActiveModal = useCallback(() => {
@@ -312,17 +314,17 @@ export function TransactionsPage() {
     }
   }
 
-  const handleDeleteTransaction = async (tx: TransactionWithRelations) => {
-    const extraNote = tx.transfer_group_id
-      ? ' Seluruh pasangan transfer & biaya admin terkait juga akan dibalikkan dan dihapus secara atomik.'
-      : ''
-    if (!confirm(`Hapus transaksi "${tx.description}" (${formatCurrencyIDR(tx.amount)})? Saldo akun akan otomatis dikembalikan.${extraNote}`)) {
-      return
-    }
+  const handleDeleteTransaction = (tx: TransactionWithRelations) => {
+    setDeletingTx(tx)
+  }
+
+  const executeDeleteTransaction = async () => {
+    if (!deletingTx) return
     setBusy(true)
     setFeedback(null)
     try {
-      await ledgerService.deleteTransaction(tx.id)
+      await ledgerService.deleteTransaction(deletingTx.id)
+      setDeletingTx(null)
       await loadData()
       setFeedback({ type: 'success', text: 'Transaksi berhasil dihapus dan saldo akun telah disesuaikan.' })
     } catch (err: any) {
@@ -1121,6 +1123,29 @@ export function TransactionsPage() {
           </CardContent>
         </Card>
       )}
+
+      <ConfirmModal
+        open={!!deletingTx}
+        onClose={() => setDeletingTx(null)}
+        onConfirm={executeDeleteTransaction}
+        title="Hapus Transaksi?"
+        description={
+          deletingTx ? (
+            <>
+              Hapus transaksi <strong>{deletingTx.description}</strong> (
+              <strong>{formatCurrencyIDR(deletingTx.amount)}</strong>)? Saldo akun akan otomatis
+              dikembalikan.
+              {deletingTx.transfer_group_id &&
+                ' Seluruh pasangan transfer & biaya admin terkait juga akan dibalikkan dan dihapus secara atomik.'}
+            </>
+          ) : null
+        }
+        confirmLabel="Ya, Hapus"
+        cancelLabel="Batal"
+        variant="destructive"
+        busy={busy}
+        busyLabel="Menghapus..."
+      />
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
+import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { useAuth } from '@/contexts/AuthContext'
 import { useFamily } from '@/contexts/FamilyContext'
 import { ledgerService, type Account } from '@/services/ledger.service'
@@ -86,6 +87,7 @@ export function AccountsPage() {
 
   // Delete confirmation & impact state
   const [deletingAccount, setDeletingAccount] = useState<Account | null>(null)
+  const [archivingAccount, setArchivingAccount] = useState<Account | null>(null)
   const [deleteUsage, setDeleteUsage] = useState<{
     transactionCount: number
     billPaymentCount: number
@@ -279,9 +281,13 @@ export function AccountsPage() {
     }
   }
 
-  const handleArchiveToggle = async (acc: Account) => {
-    const label = acc.is_archived ? 'mengaktifkan kembali' : 'mengarsipkan'
-    if (!confirm(`Yakin ingin ${label} akun "${acc.name}"?`)) return
+  const handleArchiveToggle = (acc: Account) => {
+    setArchivingAccount(acc)
+  }
+
+  const executeArchiveToggle = async () => {
+    if (!archivingAccount) return
+    const acc = archivingAccount
     setBusy(true)
     setFeedback(null)
     try {
@@ -292,6 +298,7 @@ export function AccountsPage() {
         await ledgerService.archiveAccount(acc.id)
         setFeedback({ type: 'success', text: `Akun "${acc.name}" berhasil diarsipkan.` })
       }
+      setArchivingAccount(null)
       setDeletingAccount(null)
       await loadAccounts()
     } catch (err: any) {
@@ -892,6 +899,27 @@ export function AccountsPage() {
           })}
         </div>
       )}
+
+      <ConfirmModal
+        open={!!archivingAccount}
+        onClose={() => setArchivingAccount(null)}
+        onConfirm={executeArchiveToggle}
+        title={archivingAccount?.is_archived ? 'Aktifkan Kembali Akun?' : 'Arsipkan Akun?'}
+        description={
+          archivingAccount ? (
+            <>
+              Yakin ingin{' '}
+              {archivingAccount.is_archived ? 'mengaktifkan kembali' : 'mengarsipkan'} akun{' '}
+              <strong>{archivingAccount.name}</strong>?
+            </>
+          ) : null
+        }
+        confirmLabel={archivingAccount?.is_archived ? 'Ya, Aktifkan' : 'Ya, Arsipkan'}
+        cancelLabel="Batal"
+        variant="warning"
+        busy={busy}
+        busyLabel="Memproses..."
+      />
     </div>
   )
 }

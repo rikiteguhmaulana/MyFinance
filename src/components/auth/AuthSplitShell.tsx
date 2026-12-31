@@ -35,11 +35,13 @@ export const AuthSplitShell: React.FC<AuthSplitShellProps> = ({ initialMode }) =
         <div className="relative z-10 w-full max-w-[440px] mb-4 lg:hidden space-y-2">
           <div className="flex items-center gap-2.5">
             <BrandLogo className="h-8 w-8 rounded-xl shadow-md shadow-emerald-500/20" />
-            <div>
-              <span className="font-bold text-sm tracking-tight text-white block leading-tight">
+            <div className="flex flex-col gap-0.5">
+              <span className="font-bold text-sm tracking-tight text-white block leading-none">
                 MyFinance
               </span>
-              <span className="text-[11px] text-slate-400">Personal &amp; Family Finance</span>
+              <span className="text-[11px] text-slate-400 font-medium block leading-none">
+                Personal &amp; Family Finance
+              </span>
             </div>
           </div>
           <div>

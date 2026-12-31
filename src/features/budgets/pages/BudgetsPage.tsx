@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
+import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { useAuth } from '@/contexts/AuthContext'
 import { useFamily } from '@/contexts/FamilyContext'
 import {
@@ -86,6 +87,8 @@ export function BudgetsPage() {
   const [limitText, setLimitText] = useState('')
   const [thresholdPct, setThresholdPct] = useState(80)
   const [notes, setNotes] = useState('')
+  const [deletingBudget, setDeletingBudget] = useState<BudgetWithProgress | null>(null)
+  const [copyConfirmOpen, setCopyConfirmOpen] = useState(false)
 
   const isFamilyArchived = activeFamily?.lifecycle_status === 'archived'
   const isFamilyMode = activeFamily?.workspace_mode === 'family'
@@ -215,14 +218,17 @@ export function BudgetsPage() {
     }
   }
 
-  const handleDelete = async (b: BudgetWithProgress) => {
-    if (!confirm(`Hapus anggaran kategori "${b.category?.name || 'ini'}" untuk ${formatMonthLabelID(periodMonth)}?`)) {
-      return
-    }
+  const handleDelete = (b: BudgetWithProgress) => {
+    setDeletingBudget(b)
+  }
+
+  const executeDeleteBudget = async () => {
+    if (!deletingBudget) return
     setBusy(true)
     setFeedback(null)
     try {
-      await budgetService.deleteBudget(b.id)
+      await budgetService.deleteBudget(deletingBudget.id)
+      setDeletingBudget(null)
       await loadSnapshot()
       setFeedback({ type: 'success', text: 'Anggaran berhasil dihapus.' })
     } catch (err: any) {
@@ -232,16 +238,19 @@ export function BudgetsPage() {
     }
   }
 
-  const handleCopyPreviousMonth = async () => {
+  const handleCopyPreviousMonth = () => {
+    if (!activeFamily) return
+    setCopyConfirmOpen(true)
+  }
+
+  const executeCopyPreviousMonth = async () => {
     if (!activeFamily) return
     const prevMonth = getPreviousMonthString(periodMonth)
-    if (!confirm(`Salin seluruh anggaran dari ${formatMonthLabelID(prevMonth)} ke ${formatMonthLabelID(periodMonth)}? Kategori yang sudah ada tidak akan ditimpa.`)) {
-      return
-    }
     setBusy(true)
     setFeedback(null)
     try {
       const res = await budgetService.copyBudgetsFromMonth(activeFamily.id, prevMonth, periodMonth)
+      setCopyConfirmOpen(false)
       await loadSnapshot()
       if (res.copied_count > 0) {
         setFeedback({
@@ -701,6 +710,46 @@ export function BudgetsPage() {
           </CardContent>
         </Card>
       )}
+
+      <ConfirmModal
+        open={!!deletingBudget}
+        onClose={() => setDeletingBudget(null)}
+        onConfirm={executeDeleteBudget}
+        title="Hapus Anggaran?"
+        description={
+          deletingBudget ? (
+            <>
+              Hapus anggaran kategori <strong>{deletingBudget.category?.name || 'ini'}</strong>{' '}
+              untuk periode <strong>{formatMonthLabelID(periodMonth)}</strong>?
+            </>
+          ) : null
+        }
+        confirmLabel="Ya, Hapus"
+        cancelLabel="Batal"
+        variant="destructive"
+        busy={busy}
+        busyLabel="Menghapus..."
+      />
+
+      <ConfirmModal
+        open={copyConfirmOpen}
+        onClose={() => setCopyConfirmOpen(false)}
+        onConfirm={executeCopyPreviousMonth}
+        title="Salin Anggaran Bulan Lalu?"
+        description={
+          <>
+            Salin seluruh anggaran dari{' '}
+            <strong>{formatMonthLabelID(getPreviousMonthString(periodMonth))}</strong> ke{' '}
+            <strong>{formatMonthLabelID(periodMonth)}</strong>? Kategori yang sudah ada tidak akan
+            ditimpa.
+          </>
+        }
+        confirmLabel="Ya, Salin"
+        cancelLabel="Batal"
+        variant="primary"
+        busy={busy}
+        busyLabel="Menyalin..."
+      />
     </div>
   )
 }

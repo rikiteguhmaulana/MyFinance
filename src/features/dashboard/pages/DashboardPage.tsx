@@ -717,63 +717,71 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Live Summary KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
+      {/* Live Summary KPI Cards (2x2 on mobile, 4 cols on desktop) */}
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] sm:text-sm font-medium leading-tight truncate">
               {isMember ? 'Saldo Dompet Saya' : 'Total Saldo Likuid'}
             </CardTitle>
-            <Wallet className="h-4 w-4 text-muted-foreground" />
+            <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground shrink-0" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatCurrencyIDR(totalLiquidBalance)}</div>
-            <p className="text-xs text-muted-foreground mt-1">
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="text-base sm:text-2xl font-bold tracking-tight truncate tabular-nums">
+              {formatCurrencyIDR(totalLiquidBalance)}
+            </div>
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1 truncate">
               {isMember
-                ? `Dari ${accounts.length} dompet pribadi aktif`
+                ? `Dari ${accounts.length} dompet pribadi`
                 : `Dari ${accounts.length} akun aktif`}
             </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pemasukan Bulan Ini</CardTitle>
-            <ArrowUpRight className="h-4 w-4 text-emerald-500" />
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] sm:text-sm font-medium leading-tight truncate">
+              Pemasukan Bulan Ini
+            </CardTitle>
+            <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-500 shrink-0" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="text-base sm:text-2xl font-bold tracking-tight truncate tabular-nums text-emerald-600 dark:text-emerald-400">
               {formatCurrencyIDR(monthSummary.totalIncome)}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {monthSummary.incomeCount} transaksi pemasukan
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1 truncate">
+              {monthSummary.incomeCount} transaksi masuk
             </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pengeluaran Bulan Ini</CardTitle>
-            <ArrowDownRight className="h-4 w-4 text-rose-500" />
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] sm:text-sm font-medium leading-tight truncate">
+              Pengeluaran Bulan Ini
+            </CardTitle>
+            <ArrowDownRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-500 shrink-0" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-rose-600 dark:text-rose-400">
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="text-base sm:text-2xl font-bold tracking-tight truncate tabular-nums text-rose-600 dark:text-rose-400">
               {formatCurrencyIDR(monthSummary.totalExpense)}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {monthSummary.expenseCount} transaksi pengeluaran
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1 truncate">
+              {monthSummary.expenseCount} transaksi keluar
             </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Arus Kas Bersih</CardTitle>
-            <ShieldCheck className="h-4 w-4 text-primary" />
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-1.5 p-3 pb-1 sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] sm:text-sm font-medium leading-tight truncate">
+              Arus Kas Bersih
+            </CardTitle>
+            <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary shrink-0" />
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
             <div
-              className={`text-2xl font-bold ${
+              className={`text-base sm:text-2xl font-bold tracking-tight truncate tabular-nums ${
                 monthSummary.netCashFlow >= 0
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : 'text-rose-600 dark:text-rose-400'
@@ -782,12 +790,12 @@ export function DashboardPage() {
               {monthSummary.netCashFlow >= 0 ? '+' : ''}
               {formatCurrencyIDR(monthSummary.netCashFlow)}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1 truncate">
               {isFamilyMode && !isMember
                 ? `${members.length} anggota • ${categories.length} kategori`
                 : monthSummary.netCashFlow >= 0
-                ? 'Surplus arus kas bulan ini'
-                : 'Defisit arus kas bulan ini'}
+                ? 'Surplus bulan ini'
+                : 'Defisit bulan ini'}
             </p>
           </CardContent>
         </Card>

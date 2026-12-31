@@ -9,7 +9,6 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react'
 
 const FEATURES = [
@@ -61,19 +60,14 @@ export const AuthShowcase: React.FC = () => {
       <div className="relative z-10 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5">
           <BrandLogo className="h-9 w-9 rounded-xl shadow-lg shadow-emerald-500/20" />
-          <div>
-            <span className="font-bold text-base tracking-tight text-white block leading-tight">
+          <div className="flex flex-col gap-0.5">
+            <span className="font-bold text-base tracking-tight text-white block leading-none">
               MyFinance
             </span>
-            <span className="text-[11px] text-slate-400 font-medium">
+            <span className="text-[11px] text-slate-400 font-medium block leading-none">
               Personal &amp; Family Finance
             </span>
           </div>
-        </div>
-
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
-          <Sparkles className="h-3 w-3" />
-          <span>Personal &amp; Keluarga</span>
         </div>
       </div>
 

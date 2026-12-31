@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { BrandLogo } from '@/components/ui/brand-logo'
+import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
 import { useFamily } from '@/contexts/FamilyContext'
@@ -48,6 +49,7 @@ function getInitials(name?: string | null, email?: string | null): string {
 export function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [familyMenuOpen, setFamilyMenuOpen] = useState(false)
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [switchingFamilyId, setSwitchingFamilyId] = useState<string | null>(null)
   const [onboardingBusy, setOnboardingBusy] = useState(false)
@@ -95,6 +97,7 @@ export function AppLayout() {
     setLoggingOut(true)
     try {
       await signOut()
+      setLogoutModalOpen(false)
       navigate('/login', { replace: true })
     } catch (err) {
       console.error('Logout error:', err)
@@ -307,7 +310,7 @@ export function AppLayout() {
             <button
               type="button"
               disabled={loggingOut}
-              onClick={handleLogout}
+              onClick={() => setLogoutModalOpen(true)}
               className="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg border border-destructive/30 bg-destructive/5 hover:bg-destructive/15 text-destructive text-xs font-medium transition-colors disabled:opacity-50"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -447,7 +450,7 @@ export function AppLayout() {
           <button
             type="button"
             disabled={loggingOut}
-            onClick={handleLogout}
+            onClick={() => setLogoutModalOpen(true)}
             className="mt-auto mb-16 w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-destructive/30 bg-destructive/10 text-destructive text-sm font-semibold"
           >
             <LogOut className="h-4 w-4" />
@@ -549,6 +552,19 @@ export function AppLayout() {
           )
         })}
       </nav>
+      {/* Logout Confirmation Modal (Ya / Tidak) */}
+      <ConfirmModal
+        open={logoutModalOpen}
+        onClose={() => setLogoutModalOpen(false)}
+        onConfirm={handleLogout}
+        title="Keluar dari Akun?"
+        description={`Apakah Anda yakin ingin keluar dari akun ${displayEmail || displayName}? Anda perlu login kembali untuk mengakses data keuangan Anda.`}
+        confirmLabel="Ya, Keluar"
+        cancelLabel="Tidak"
+        variant="destructive"
+        busy={loggingOut}
+        busyLabel="Sedang Keluar..."
+      />
     </div>
   )
 }

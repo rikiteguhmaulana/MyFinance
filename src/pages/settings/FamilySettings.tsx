@@ -3,6 +3,7 @@ import { useFamily } from '@/contexts/FamilyContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { familyService, type FamilyInvitation, type Category } from '@/services/family.service';
 import { buildAppUrl } from '@/lib/utils';
+import { ConfirmModal } from '@/components/ui/confirm-modal';
 import {
   Users,
   Mail,
@@ -60,6 +61,13 @@ export const FamilySettings: React.FC = () => {
   // Feedback state
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    variant: 'destructive' | 'warning' | 'primary';
+    action: () => Promise<void>;
+  } | null>(null);
 
   // Activate Ruang Keluarga from Personal Mode
   const defaultFamilySuggestion = `Keluarga ${profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Saya'}`;
@@ -249,85 +257,117 @@ export const FamilySettings: React.FC = () => {
     }
   };
 
-  const handleRemoveMember = async (targetUserId: string) => {
-    if (!activeFamily || !confirm('Yakin ingin mengeluarkan anggota ini dari keluarga?')) return;
-    setBusy(true);
-    setFeedback(null);
-    try {
-      await familyService.removeMember(activeFamily.id, targetUserId);
-      await refreshFamilies();
-      notify('success', 'Anggota berhasil dikeluarkan.');
-    } catch (err: any) {
-      notify('error', err?.message || 'Gagal mengeluarkan anggota.');
-    } finally {
-      setBusy(false);
-    }
+  const handleRemoveMember = (targetUserId: string) => {
+    if (!activeFamily) return;
+    setConfirmState({
+      title: 'Keluarkan Anggota?',
+      description: 'Yakin ingin mengeluarkan anggota ini dari Ruang Keluarga?',
+      confirmLabel: 'Ya, Keluarkan',
+      variant: 'destructive',
+      action: async () => {
+        setBusy(true);
+        setFeedback(null);
+        try {
+          await familyService.removeMember(activeFamily.id, targetUserId);
+          setConfirmState(null);
+          await refreshFamilies();
+          notify('success', 'Anggota berhasil dikeluarkan.');
+        } catch (err: any) {
+          notify('error', err?.message || 'Gagal mengeluarkan anggota.');
+        } finally {
+          setBusy(false);
+        }
+      },
+    });
   };
 
-  const handleTransferOwnership = async (newOwnerUserId: string) => {
-    if (!activeFamily || !confirm('PENTING: Anda akan melepas status Owner dan berubah menjadi Admin. Lanjutkan?')) return;
-    setBusy(true);
-    setFeedback(null);
-    try {
-      await familyService.transferOwnership(activeFamily.id, newOwnerUserId);
-      await refreshFamilies();
-      notify('success', 'Kepemilikan keluarga berhasil ditransfer secara atomik.');
-    } catch (err: any) {
-      notify('error', err?.message || 'Gagal transfer kepemilikan.');
-    } finally {
-      setBusy(false);
-    }
+  const handleTransferOwnership = (newOwnerUserId: string) => {
+    if (!activeFamily) return;
+    setConfirmState({
+      title: 'Transfer Kepemilikan Owner?',
+      description: 'PENTING: Anda akan melepas status Owner dan berubah menjadi Admin. Lanjutkan?',
+      confirmLabel: 'Ya, Jadikan Owner',
+      variant: 'warning',
+      action: async () => {
+        setBusy(true);
+        setFeedback(null);
+        try {
+          await familyService.transferOwnership(activeFamily.id, newOwnerUserId);
+          setConfirmState(null);
+          await refreshFamilies();
+          notify('success', 'Kepemilikan keluarga berhasil ditransfer secara atomik.');
+        } catch (err: any) {
+          notify('error', err?.message || 'Gagal transfer kepemilikan.');
+        } finally {
+          setBusy(false);
+        }
+      },
+    });
   };
 
-  const handleArchiveToggle = async () => {
+  const handleArchiveToggle = () => {
     if (!activeFamily) return;
     const actionLabel = isArchived ? 'mengaktifkan kembali' : 'mengarsipkan (mode Read-Only)';
-    if (!confirm(`Yakin ingin ${actionLabel} keluarga "${activeFamily.name}"?`)) return;
-
-    setBusy(true);
-    setFeedback(null);
-    try {
-      if (isArchived) {
-        await familyService.unarchiveFamily(activeFamily.id);
-        notify('success', 'Keluarga berhasil diaktifkan kembali.');
-      } else {
-        await familyService.archiveFamily(activeFamily.id);
-        notify('success', 'Keluarga berhasil diarsipkan (mode Read-Only).');
-      }
-      await refreshFamilies();
-    } catch (err: any) {
-      notify('error', err?.message || 'Gagal mengubah status arsip keluarga.');
-    } finally {
-      setBusy(false);
-    }
+    setConfirmState({
+      title: isArchived ? 'Aktifkan Kembali Keluarga?' : 'Arsipkan Ruang Keluarga?',
+      description: `Yakin ingin ${actionLabel} keluarga "${activeFamily.name}"?`,
+      confirmLabel: isArchived ? 'Ya, Aktifkan' : 'Ya, Arsipkan',
+      variant: 'warning',
+      action: async () => {
+        setBusy(true);
+        setFeedback(null);
+        try {
+          if (isArchived) {
+            await familyService.unarchiveFamily(activeFamily.id);
+            notify('success', 'Keluarga berhasil diaktifkan kembali.');
+          } else {
+            await familyService.archiveFamily(activeFamily.id);
+            notify('success', 'Keluarga berhasil diarsipkan (mode Read-Only).');
+          }
+          setConfirmState(null);
+          await refreshFamilies();
+        } catch (err: any) {
+          notify('error', err?.message || 'Gagal mengubah status arsip keluarga.');
+        } finally {
+          setBusy(false);
+        }
+      },
+    });
   };
 
-  const handleLeaveFamily = async () => {
+  const handleLeaveFamily = () => {
     if (!activeFamily) return;
     const isSoleOwner = isOwner && members.length === 1;
     const confirmMsg = isSoleOwner
       ? `PERINGATAN PERMANEN: Anda adalah satu-satunya anggota di "${activeFamily.name}". Keluar akan mengarsipkan keluarga ini secara PERMANEN (Tombstone) dan tidak dapat dipulihkan. Lanjutkan?`
       : `Yakin ingin keluar dari keluarga "${activeFamily.name}"?`;
 
-    if (!confirm(confirmMsg)) return;
-
-    setBusy(true);
-    setFeedback(null);
-    try {
-      const res = await familyService.leaveFamily(activeFamily.id);
-      await refreshProfile();
-      await refreshFamilies();
-      notify(
-        'success',
-        res.status === 'FAMILY_PERMANENTLY_ARCHIVED'
-          ? 'Anda telah keluar dan keluarga diarsipkan permanen.'
-          : 'Anda telah keluar dari keluarga.'
-      );
-    } catch (err: any) {
-      notify('error', err?.message || 'Gagal keluar dari keluarga.');
-    } finally {
-      setBusy(false);
-    }
+    setConfirmState({
+      title: isSoleOwner ? 'Keluar & Arsipkan Permanen?' : 'Keluar dari Ruang Keluarga?',
+      description: confirmMsg,
+      confirmLabel: 'Ya, Keluar',
+      variant: 'destructive',
+      action: async () => {
+        setBusy(true);
+        setFeedback(null);
+        try {
+          const res = await familyService.leaveFamily(activeFamily.id);
+          setConfirmState(null);
+          await refreshProfile();
+          await refreshFamilies();
+          notify(
+            'success',
+            res.status === 'FAMILY_PERMANENTLY_ARCHIVED'
+              ? 'Anda telah keluar dan keluarga diarsipkan permanen.'
+              : 'Anda telah keluar dari keluarga.'
+          );
+        } catch (err: any) {
+          notify('error', err?.message || 'Gagal keluar dari keluarga.');
+        } finally {
+          setBusy(false);
+        }
+      },
+    });
   };
 
   const handleCreateCategory = async (e: React.FormEvent) => {
@@ -371,19 +411,27 @@ export const FamilySettings: React.FC = () => {
     }
   };
 
-  const handleArchiveCategory = async (categoryId: string, name: string) => {
-    if (!confirm(`Arsipkan kategori "${name}"?`)) return;
-    setBusy(true);
-    setFeedback(null);
-    try {
-      await familyService.archiveCategory(categoryId);
-      await refreshFamilies();
-      notify('success', `Kategori "${name}" berhasil diarsipkan.`);
-    } catch (err: any) {
-      notify('error', err?.message || 'Gagal mengarsipkan kategori.');
-    } finally {
-      setBusy(false);
-    }
+  const handleArchiveCategory = (categoryId: string, name: string) => {
+    setConfirmState({
+      title: 'Arsipkan Kategori?',
+      description: `Yakin ingin mengarsipkan kategori "${name}"?`,
+      confirmLabel: 'Ya, Arsipkan',
+      variant: 'destructive',
+      action: async () => {
+        setBusy(true);
+        setFeedback(null);
+        try {
+          await familyService.archiveCategory(categoryId);
+          setConfirmState(null);
+          await refreshFamilies();
+          notify('success', `Kategori "${name}" berhasil diarsipkan.`);
+        } catch (err: any) {
+          notify('error', err?.message || 'Gagal mengarsipkan kategori.');
+        } finally {
+          setBusy(false);
+        }
+      },
+    });
   };
 
   return (
@@ -1111,6 +1159,19 @@ export const FamilySettings: React.FC = () => {
         </div>
       </div>
       )}
+
+      <ConfirmModal
+        open={!!confirmState}
+        onClose={() => setConfirmState(null)}
+        onConfirm={() => confirmState?.action()}
+        title={confirmState?.title || 'Konfirmasi'}
+        description={confirmState?.description || ''}
+        confirmLabel={confirmState?.confirmLabel || 'Ya'}
+        cancelLabel="Batal"
+        variant={confirmState?.variant || 'destructive'}
+        busy={busy}
+        busyLabel="Memproses..."
+      />
     </div>
   );
 };
